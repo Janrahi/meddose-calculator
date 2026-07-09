@@ -1,0 +1,721 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MedDose Calculator</title>
+<style>
+  :root{
+    --navy: #0A2540;
+    --navy-deep: #061A2E;
+    --teal: #0F766E;
+    --teal-bright: #14B8A6;
+    --mint-bg: #F2F8F7;
+    --card: #FFFFFF;
+    --ink: #0E241F;
+    --muted: #5C7370;
+    --line: #DCE7E4;
+    --amber: #C2703B;
+    --danger: #B4442E;
+    --mono: 'IBM Plex Mono', 'Courier New', monospace;
+    --serif: 'Iowan Old Style', 'Palatino Linotype', Georgia, serif;
+    --sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    background:var(--mint-bg);
+    color:var(--ink);
+    font-family:var(--sans);
+    min-height:100vh;
+  }
+
+  /* ===== HEADER ===== */
+  .topbar{
+    background:var(--navy);
+    color:#EAF3F1;
+    padding:18px 26px;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    position:sticky;
+    top:0;
+    z-index:20;
+    box-shadow:0 2px 10px rgba(0,0,0,0.15);
+  }
+  .brand{
+    display:flex;
+    align-items:center;
+    gap:12px;
+  }
+  .brand .mark{
+    width:38px;
+    height:38px;
+    border-radius:9px;
+    background:linear-gradient(135deg, var(--teal-bright), var(--teal));
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-family:var(--mono);
+    font-weight:700;
+    font-size:16px;
+    color:var(--navy-deep);
+  }
+  .brand .name{
+    font-family:var(--serif);
+    font-size:22px;
+    letter-spacing:0.3px;
+  }
+  .brand .name .sub{
+    display:block;
+    font-family:var(--sans);
+    font-size:11px;
+    letter-spacing:0.12em;
+    text-transform:uppercase;
+    color:#8FB3AC;
+    margin-top:2px;
+  }
+  .history-btn{
+    background:rgba(255,255,255,0.08);
+    border:1px solid rgba(255,255,255,0.2);
+    color:#EAF3F1;
+    padding:9px 16px;
+    border-radius:8px;
+    font-size:13px;
+    font-weight:600;
+    cursor:pointer;
+    display:flex;
+    align-items:center;
+    gap:8px;
+  }
+  .history-btn:hover{background:rgba(255,255,255,0.16);}
+
+  /* ===== LAYOUT ===== */
+  .shell{
+    display:flex;
+    max-width:1180px;
+    margin:0 auto;
+    position:relative;
+  }
+
+  /* ===== SIDEBAR ===== */
+  .sidebar{
+    width:300px;
+    flex-shrink:0;
+    background:var(--card);
+    border-right:1px solid var(--line);
+    min-height:calc(100vh - 74px);
+    padding:20px 16px;
+    transform:translateX(-320px);
+    transition:transform 0.25s ease;
+    position:absolute;
+    left:0;
+    top:0;
+    z-index:10;
+  }
+  .sidebar.open{
+    transform:translateX(0);
+    position:relative;
+  }
+  .sidebar h3{
+    font-size:13px;
+    text-transform:uppercase;
+    letter-spacing:0.08em;
+    color:var(--muted);
+    margin:4px 0 14px;
+  }
+  .hist-item{
+    background:var(--mint-bg);
+    border:1px solid var(--line);
+    border-radius:8px;
+    padding:10px 12px;
+    margin-bottom:9px;
+    cursor:pointer;
+    font-size:13px;
+    line-height:1.45;
+  }
+  .hist-item:hover{border-color:var(--teal-bright);}
+  .hist-item .h-drug{
+    font-weight:700;
+    color:var(--navy);
+  }
+  .hist-item .h-meta{
+    color:var(--muted);
+    font-size:11.5px;
+    margin-top:2px;
+  }
+  .hist-item .h-time{
+    color:#9AACA9;
+    font-size:10.5px;
+    margin-top:4px;
+    font-family:var(--mono);
+  }
+  .hist-empty{
+    color:var(--muted);
+    font-size:13px;
+    padding:10px 2px;
+  }
+  .clear-hist{
+    width:100%;
+    margin-top:6px;
+    background:transparent;
+    border:1px solid var(--line);
+    color:var(--danger);
+    padding:8px;
+    border-radius:8px;
+    font-size:12.5px;
+    cursor:pointer;
+  }
+  .clear-hist:hover{background:#FBEDE8;}
+
+  /* ===== MAIN ===== */
+  .main{
+    flex:1;
+    padding:28px 26px 60px;
+    min-width:0;
+  }
+
+  .card{
+    background:var(--card);
+    border:1px solid var(--line);
+    border-radius:14px;
+    padding:22px 24px;
+    margin-bottom:22px;
+    box-shadow:0 1px 3px rgba(10,37,64,0.05);
+  }
+  .card h2{
+    font-family:var(--serif);
+    font-size:18px;
+    color:var(--navy);
+    margin:0 0 16px;
+    display:flex;
+    align-items:center;
+    gap:8px;
+  }
+  .card h2 .num{
+    font-family:var(--mono);
+    font-size:12px;
+    background:var(--teal);
+    color:#fff;
+    width:22px;
+    height:22px;
+    border-radius:6px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+  }
+
+  .field-row{
+    margin-bottom:14px;
+  }
+  .field-row:last-of-type{margin-bottom:0;}
+  .field-row label{
+    display:block;
+    font-size:12.5px;
+    font-weight:600;
+    color:var(--navy);
+    margin-bottom:6px;
+    letter-spacing:0.01em;
+  }
+  .field-row input{
+    width:100%;
+    padding:11px 13px;
+    border:1px solid var(--line);
+    border-radius:8px;
+    font-size:15px;
+    font-family:var(--sans);
+    background:var(--mint-bg);
+    color:var(--ink);
+  }
+  .field-row input:focus{
+    outline:2px solid var(--teal-bright);
+    outline-offset:1px;
+    background:#fff;
+  }
+
+  .calc-btn{
+    width:100%;
+    background:var(--teal);
+    color:#fff;
+    border:none;
+    padding:13px;
+    border-radius:9px;
+    font-size:15px;
+    font-weight:700;
+    cursor:pointer;
+    margin-top:6px;
+    letter-spacing:0.02em;
+  }
+  .calc-btn:hover{background:#0C5F58;}
+  .calc-btn:disabled{background:#9CB6B2; cursor:not-allowed;}
+
+  /* ===== DOSE MONITOR (prominent result) ===== */
+  .monitor{
+    background:var(--navy-deep);
+    border-radius:16px;
+    padding:26px 26px 22px;
+    margin-bottom:22px;
+    display:none;
+    box-shadow:0 6px 24px rgba(6,26,46,0.35);
+  }
+  .monitor.show{display:block;}
+  .monitor .m-label{
+    font-family:var(--mono);
+    font-size:11px;
+    letter-spacing:0.14em;
+    text-transform:uppercase;
+    color:#5FA89F;
+    margin-bottom:10px;
+  }
+  .monitor .m-dose{
+    font-family:var(--mono);
+    font-size:clamp(26px, 5vw, 42px);
+    font-weight:700;
+    color:var(--teal-bright);
+    line-height:1.3;
+    text-shadow:0 0 18px rgba(20,184,166,0.35);
+    word-break:break-word;
+  }
+  .monitor .m-detail{
+    color:#B9CDC9;
+    font-size:13.5px;
+    line-height:1.6;
+    margin-top:12px;
+    border-top:1px solid rgba(255,255,255,0.1);
+    padding-top:12px;
+  }
+  .monitor .m-verify{
+    margin-top:12px;
+    font-size:12px;
+    color:var(--amber);
+    font-family:var(--mono);
+  }
+
+  .disclaimer{
+    font-size:12.5px;
+    color:#7A4A22;
+    background:#FBF0DF;
+    border:1px solid #E9CD9F;
+    border-radius:8px;
+    padding:11px 14px;
+    margin-bottom:22px;
+    line-height:1.55;
+  }
+  .disclaimer b{color:var(--amber);}
+
+  /* ===== CHAT ROW ===== */
+  .chat-log{
+    display:flex;
+    flex-direction:column;
+    gap:12px;
+    margin-bottom:14px;
+    max-height:420px;
+    overflow-y:auto;
+  }
+  .chat-empty{
+    text-align:center;
+    color:var(--muted);
+    font-size:13.5px;
+    padding:20px;
+    border:1px dashed var(--line);
+    border-radius:10px;
+  }
+  .msg-dr{
+    align-self:flex-end;
+    max-width:82%;
+    background:var(--teal);
+    color:#fff;
+    padding:11px 15px;
+    border-radius:10px 10px 2px 10px;
+    font-size:14.5px;
+    line-height:1.5;
+  }
+  .msg-ai{
+    align-self:flex-start;
+    width:100%;
+    background:var(--mint-bg);
+    border:1px solid var(--line);
+    border-left:4px solid var(--teal-bright);
+    padding:13px 16px;
+    border-radius:2px 10px 10px 10px;
+    font-size:14.5px;
+    line-height:1.6;
+  }
+  .msg-ai.loading{color:var(--muted); font-style:italic;}
+  .msg-ai strong{
+    background:#DFF3F0;
+    padding:1px 6px;
+    border-radius:4px;
+    color:var(--navy);
+    font-family:var(--mono);
+    font-weight:700;
+  }
+  .chat-input-row{
+    display:flex;
+    gap:10px;
+  }
+  .chat-input-row textarea{
+    flex:1;
+    resize:none;
+    min-height:56px;
+    border:1px solid var(--line);
+    border-radius:8px;
+    padding:11px 13px;
+    font-size:14.5px;
+    font-family:var(--sans);
+    background:var(--mint-bg);
+    color:var(--ink);
+  }
+  .chat-input-row textarea:focus{
+    outline:2px solid var(--teal-bright);
+    outline-offset:1px;
+    background:#fff;
+  }
+  .chat-send{
+    background:var(--navy);
+    color:#fff;
+    border:none;
+    padding:0 20px;
+    border-radius:8px;
+    font-size:14px;
+    font-weight:700;
+    cursor:pointer;
+  }
+  .chat-send:hover{background:var(--navy-deep);}
+  .chat-send:disabled{background:#9CAAB6; cursor:not-allowed;}
+
+  .footer-note{
+    text-align:center;
+    font-size:11px;
+    color:#9AACA9;
+    margin-top:8px;
+    font-family:var(--mono);
+    letter-spacing:0.03em;
+  }
+
+  @media (max-width:760px){
+    .sidebar{position:fixed; z-index:30; top:74px; height:calc(100vh - 74px);}
+    .main{padding:20px 16px 50px;}
+  }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="brand">
+    <div class="mark">Rx</div>
+    <div class="name">MedDose Calculator
+      <span class="sub">Clinical Dose Assistant — All Specialities</span>
+    </div>
+  </div>
+  <button class="history-btn" id="historyToggle">History</button>
+</div>
+
+<div class="shell">
+  <div class="sidebar" id="sidebar">
+    <h3>Search History</h3>
+    <div id="histList"></div>
+    <button class="clear-hist" id="clearHist">Clear all history</button>
+  </div>
+
+  <div class="main">
+
+    <div class="disclaimer">
+      <b>Clinical safety note:</b> This tool gives an AI-calculated dose and suggested tablets/ml to assist clinical judgement, not replace it. Always verify the result — and the actual strength available in pharmacy/ward stock — against BNF / BNF-C / hospital protocol before administering, for any speciality or patient age group.
+    </div>
+
+    <div class="card">
+      <h2><span class="num">1</span>Drug Name</h2>
+      <div class="field-row">
+        <input type="text" id="drugName" placeholder="e.g. Paracetamol">
+      </div>
+    </div>
+
+    <div class="card">
+      <h2><span class="num">2</span>Patient Weight</h2>
+      <div class="field-row">
+        <input type="text" id="patWeight" placeholder="e.g. 14 kg">
+      </div>
+    </div>
+
+    <div class="card">
+      <h2><span class="num">3</span>Patient Age</h2>
+      <div class="field-row">
+        <input type="text" id="patAge" placeholder="e.g. 2 years / Day 3 of life / 45 years">
+      </div>
+    </div>
+
+    <div class="card">
+      <h2><span class="num">4</span>Indication</h2>
+      <div class="field-row">
+        <input type="text" id="indication" placeholder="e.g. Fever, hypertension, post-op pain, sepsis...">
+      </div>
+      <button class="calc-btn" id="calcBtn">Calculate Dose</button>
+    </div>
+
+    <div class="monitor" id="monitor">
+      <div class="m-label">Dose to Administer</div>
+      <div class="m-dose" id="mDose">—</div>
+      <div class="m-detail" id="mDetail"></div>
+      <div class="m-verify">⚠ Verify against unit protocol before administering</div>
+    </div>
+
+    <div class="card">
+      <h2><span class="num">5</span>Ask AI — Any Dosing Question</h2>
+      <div class="chat-log" id="chatLog">
+        <div class="chat-empty" id="chatEmpty">Type any dosing question in plain language. Examples: "IV ampicillin dose for a 2.1kg neonate, day 3 of life" or "Amlodipine dose for a 60kg adult with hypertension"</div>
+      </div>
+      <div class="chat-input-row">
+        <textarea id="chatInput" placeholder="Type your question here..."></textarea>
+        <button class="chat-send" id="chatSend">Ask</button>
+      </div>
+    </div>
+
+    <div class="footer-note">MedDose Calculator — AI-assisted paediatric dosing support</div>
+  </div>
+</div>
+
+<script>
+/* ---------- Sidebar toggle ---------- */
+const sidebar = document.getElementById('sidebar');
+const historyToggle = document.getElementById('historyToggle');
+historyToggle.addEventListener('click', () => {
+  sidebar.classList.toggle('open');
+  if(sidebar.classList.contains('open')) loadHistory();
+});
+
+/* ---------- History storage (browser localStorage) ---------- */
+function getAllHistory(){
+  try{
+    const raw = localStorage.getItem('meddose_history');
+    return raw ? JSON.parse(raw) : [];
+  }catch(e){ return []; }
+}
+function setAllHistory(arr){
+  try{
+    localStorage.setItem('meddose_history', JSON.stringify(arr));
+  }catch(e){ console.error('Save history failed', e); }
+}
+async function saveHistory(entry){
+  const all = getAllHistory();
+  entry.id = 'h' + Date.now() + Math.floor(Math.random()*1000);
+  all.push(entry);
+  setAllHistory(all);
+}
+
+async function loadHistory(){
+  const listEl = document.getElementById('histList');
+  const entries = getAllHistory();
+  if(entries.length === 0){
+    listEl.innerHTML = '<div class="hist-empty">No searches yet.</div>';
+    return;
+  }
+  entries.sort((a,b) => (b.timestamp||0) - (a.timestamp||0));
+  listEl.innerHTML = '';
+  entries.forEach(entry => {
+    const div = document.createElement('div');
+    div.className = 'hist-item';
+    const title = entry.type === 'chat' ? 'AI Chat Query' : (entry.drug || 'Unnamed drug');
+    const meta = entry.type === 'chat'
+      ? truncate(entry.query, 60)
+      : [entry.weight, entry.age, entry.indication].filter(Boolean).join(' · ');
+    div.innerHTML = `<div class="h-drug">${escapeHtml(title)}</div>
+                      <div class="h-meta">${escapeHtml(meta || '')}</div>
+                      <div class="h-time">${formatTime(entry.timestamp)}</div>`;
+    div.addEventListener('click', () => restoreEntry(entry));
+    listEl.appendChild(div);
+  });
+}
+
+function restoreEntry(entry){
+  if(entry.type === 'chat'){
+    document.getElementById('chatInput').value = entry.query;
+  } else {
+    document.getElementById('drugName').value = entry.drug || '';
+    document.getElementById('patWeight').value = entry.weight || '';
+    document.getElementById('patAge').value = entry.age || '';
+    document.getElementById('indication').value = entry.indication || '';
+    showMonitor(entry.doseLine, entry.detail);
+  }
+  sidebar.classList.remove('open');
+}
+
+document.getElementById('clearHist').addEventListener('click', async () => {
+  if(!confirm('Clear all saved search history?')) return;
+  setAllHistory([]);
+  loadHistory();
+});
+
+function truncate(str, n){
+  if(!str) return '';
+  return str.length > n ? str.slice(0, n) + '…' : str;
+}
+function formatTime(ts){
+  if(!ts) return '';
+  const d = new Date(ts);
+  return d.toLocaleString();
+}
+function escapeHtml(str){
+  return (str || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+/* ---------- Bold parsing ---------- */
+function renderBold(text){
+  const escaped = escapeHtml(text);
+  return escaped.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>').replace(/\n/g,'<br>');
+}
+function extractDoseLine(text){
+  const match = text.match(/\*\*(.+?)\*\*/);
+  return match ? match[1] : text.split('\n')[0];
+}
+
+/* ---------- API call ----------
+   IMPORTANT: GitHub Pages cannot hold a secret API key.
+   Replace the URL below with your own Cloudflare Worker URL
+   (see setup instructions provided separately). The worker
+   holds your Anthropic API key safely and forwards requests. */
+const API_ENDPOINT = "https://YOUR-WORKER-NAME.YOUR-SUBDOMAIN.workers.dev";
+
+const SYSTEM_PROMPT = `You are a clinical dosing assistant used by doctors across all medical specialities at a teaching hospital — including paediatrics, neonatology, internal medicine, surgery, obstetrics, cardiology, emergency medicine, and others. A doctor will give a drug name, patient weight, patient age, and indication (or a free-form question), for a patient of any age from neonate to elderly adult.
+
+Your job:
+1. Identify the drug and the relevant speciality/patient context from the query, then calculate the correct total dose using standard references appropriate to that context: BNF-C and neonatal/paediatric charts for children and neonates, BNF/standard adult prescribing references for adults, with adjustments for renal/hepatic impairment, pregnancy, or elderly patients if mentioned.
+2. If weight is missing but age is given, use a reasonable average weight-for-age estimate for children, or a standard adult reference weight (~60-70kg) if appropriate, and clearly state that you assumed it.
+3. Show the calculation working briefly (dose/kg or standard adult dose x weight/relevant factor = total dose in mg or micrograms), adapting the method to whether this is weight-based paediatric dosing or standard adult dosing.
+4. THEN convert that calculated dose into a practical administration instruction: state the common market-available strength(s) this drug is usually manufactured in (e.g. tablet mg, syrup mg/5ml, injection mg/ml — use widely standard formulation strengths for that drug), and divide the calculated dose by that strength to tell the doctor exactly how many tablets, how many ml of syrup, or how many ml of injection to give. Round to a practically measurable/administerable amount (e.g. nearest quarter tablet, nearest 0.1-0.5 ml for injections).
+5. Give the FINAL practical instruction wrapped in double asterisks like **this** so it renders bold, e.g. **Give 1.5 tablets of Paracetamol 500mg** or **Give 5.6 ml of Amoxicillin 125mg/5ml syrup** or **Give 1.2 ml of the 40mg/ml injection IV**.
+6. If exact locally-stocked brand strength is uncertain, add a brief note: "confirm exact strength available in pharmacy/ward stock."
+7. If the query is dangerously ambiguous (no weight, no age, no way to estimate, or drug not identifiable), ask ONE clarifying question instead of guessing, and do not use ** in that case.
+8. Keep the whole response under 110 words. Be concise and clinical.
+9. Only give legitimate therapeutic dosing for any speciality, never dosing for substance misuse.
+10. End every valid calculation with: "Verify against unit protocol before administering."
+
+Respond in plain English only, no other language, no markdown headers, using ** only around the final practical dose/administration line.`;
+
+async function callClaude(userText){
+  const response = await fetch(API_ENDPOINT, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      model: "claude-sonnet-4-6",
+      max_tokens: 1000,
+      system: SYSTEM_PROMPT,
+      messages: [{ role: "user", content: userText }]
+    })
+  });
+  const data = await response.json();
+  const textBlocks = (data.content || []).filter(b => b.type === 'text').map(b => b.text);
+  return textBlocks.join('\n').trim() || "Could not calculate. Please rephrase the query.";
+}
+
+/* ---------- Structured form (rows 1-4) ---------- */
+const calcBtn = document.getElementById('calcBtn');
+const monitor = document.getElementById('monitor');
+const mDose = document.getElementById('mDose');
+const mDetail = document.getElementById('mDetail');
+
+function showMonitor(doseLine, detail){
+  mDose.textContent = doseLine;
+  mDetail.innerHTML = renderBold(detail || '');
+  monitor.classList.add('show');
+  monitor.scrollIntoView({behavior:'smooth', block:'center'});
+}
+
+calcBtn.addEventListener('click', async () => {
+  const drug = document.getElementById('drugName').value.trim();
+  const weight = document.getElementById('patWeight').value.trim();
+  const age = document.getElementById('patAge').value.trim();
+  const indication = document.getElementById('indication').value.trim();
+
+  if(!drug){
+    alert('Please enter a drug name.');
+    return;
+  }
+
+  calcBtn.disabled = true;
+  calcBtn.textContent = 'Calculating...';
+
+  const query = `Drug: ${drug}. Weight: ${weight || 'not given'}. Age: ${age || 'not given'}. Indication: ${indication || 'not given'}.`;
+
+  try{
+    const reply = await callClaude(query);
+    const doseLine = extractDoseLine(reply);
+    showMonitor(doseLine, reply);
+
+    await saveHistory({
+      type: 'form',
+      drug, weight, age, indication,
+      doseLine, detail: reply,
+      timestamp: Date.now()
+    });
+  }catch(e){
+    showMonitor('Error', 'Could not reach the calculator. Please try again.');
+    console.error(e);
+  }finally{
+    calcBtn.disabled = false;
+    calcBtn.textContent = 'Calculate Dose';
+  }
+});
+
+/* ---------- Chat (row 5) ---------- */
+const chatLog = document.getElementById('chatLog');
+const chatEmpty = document.getElementById('chatEmpty');
+const chatInput = document.getElementById('chatInput');
+const chatSend = document.getElementById('chatSend');
+
+function addDrMsg(text){
+  if(chatEmpty) chatEmpty.remove();
+  const div = document.createElement('div');
+  div.className = 'msg-dr';
+  div.textContent = text;
+  chatLog.appendChild(div);
+  chatLog.scrollTop = chatLog.scrollHeight;
+}
+function addAiMsg(html, loading=false){
+  const div = document.createElement('div');
+  div.className = 'msg-ai' + (loading ? ' loading' : '');
+  div.innerHTML = html;
+  chatLog.appendChild(div);
+  chatLog.scrollTop = chatLog.scrollHeight;
+  return div;
+}
+
+async function handleChatSend(){
+  const text = chatInput.value.trim();
+  if(!text) return;
+  chatInput.value = '';
+  chatSend.disabled = true;
+
+  addDrMsg(text);
+  const loadingDiv = addAiMsg('Calculating…', true);
+
+  try{
+    const reply = await callClaude(text);
+    loadingDiv.classList.remove('loading');
+    loadingDiv.innerHTML = renderBold(reply);
+
+    await saveHistory({
+      type: 'chat',
+      query: text,
+      response: reply,
+      timestamp: Date.now()
+    });
+  }catch(e){
+    loadingDiv.classList.remove('loading');
+    loadingDiv.innerHTML = 'Error: could not reach the calculator. Please try again.';
+    console.error(e);
+  }finally{
+    chatSend.disabled = false;
+  }
+}
+
+chatSend.addEventListener('click', handleChatSend);
+chatInput.addEventListener('keydown', (e) => {
+  if(e.key === 'Enter' && !e.shiftKey){
+    e.preventDefault();
+    handleChatSend();
+  }
+});
+</script>
+</body>
+</html>
